@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="承邦轉檔">
-<link rel="manifest" href="./manifest.webmanifest?v=16">
-<title>承邦有限公司｜一鍵轉檔 V2.6</title>
+<link rel="manifest" href="./manifest.webmanifest?v=17">
+<title>承邦有限公司｜一鍵轉檔 V2.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fff7ed 0%,#f8fafc 48%,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#172033;padding:18px}.wrap{width:100%;max-width:560px;margin:0 auto}.card{background:#fff;border-radius:28px;padding:22px;border:1px solid #fed7aa;box-shadow:0 16px 50px #9a34121a}.head{text-align:center;padding:4px 0 18px}.head h1{margin:0;color:#c2410c;font-size:28px;font-weight:900}.head p{margin:7px 0 0;color:#64748b;font-size:14px}.section{background:#fffaf5;border:1px solid #fed7aa;border-radius:18px;padding:16px;margin:12px 0}.label{display:block;font-size:14px;font-weight:900;margin-bottom:9px;color:#334155}input[type=file]{width:100%;font-size:14px}input[type=file]::file-selector-button{border:0;background:#ffedd5;color:#c2410c;border-radius:12px;padding:10px 13px;font-weight:900;margin-right:8px}.hint{font-size:12px;color:#64748b;line-height:1.6;margin-top:8px}button{width:100%;border:0;border-radius:17px;padding:16px;font-size:18px;font-weight:900;color:#fff;background:#f97316;box-shadow:0 8px 18px #f9731633}button:disabled{opacity:.55}.status,.msg{display:none;margin-top:14px;padding:15px;border-radius:16px;text-align:center;font-weight:800}.status{background:#fff7ed;color:#c2410c}.msg.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}.msg.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}.spin{width:40px;height:40px;border:4px solid #fed7aa;border-top-color:#f97316;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}@keyframes s{to{transform:rotate(360deg)}}.foot{text-align:center;color:#94a3b8;font-size:11px;margin-top:16px}
 </style>
@@ -17,17 +17,17 @@
 </style>
 </head>
 <body><div class="wrap"><main class="card">
-<div class="head"><h1>承邦有限公司</h1><p>專屬簡報轉檔神器 V2.6</p></div>
+<div class="head"><h1>承邦有限公司</h1><p>專屬簡報轉檔神器 V2.7</p></div>
 <form id="form">
-<div class="section"><label class="label">① 選擇簡報檔案</label><input id="file" type="file" accept=".pptx,.pdf" required><div class="hint">支援 PPTX、PDF；自動轉為繁體中文並清除文字中的 QUICK。專案簡報會重建第二張封面，移除原封面底圖及品牌字樣。</div></div>
+<div class="section"><label class="label">① 選擇簡報檔案</label><input id="file" type="file" accept=".pptx,.pdf" required><div class="hint">支援 PPTX、PDF；自動轉為繁體中文，清除 QUICK／快克智能文字與頁首品牌圖樣。專案簡報會重建第二張封面。</div></div>
 <div class="section"><label class="label">② 公司 Logo（預設威鐵克）</label><input id="logo" type="file" accept="image/png,image/jpeg"><div class="hint">上傳 PNG／JPG 後會自動清除 Logo 外圍的純色背景（含黑底、白底），並預覽透明效果。</div><div id="logoPreviewWrap" class="logo-preview-wrap" aria-live="polite"><div class="logo-checker"><canvas id="logoPreview" width="1" height="1"></canvas></div><div id="logoPreviewStatus" class="logo-preview-status"></div></div></div>
 <button id="submit" type="submit">🚀 開始一鍵轉檔</button><div id="backend" style="text-align:center;font-size:12px;color:#64748b;margin-top:10px">正在確認轉檔服務…</div>
 </form>
 <div id="status" class="status"><div class="spin"></div><div>正在處理檔案…</div><small>請保持 App 開啟</small></div>
 <div id="ok" class="msg ok"></div><div id="err" class="msg err"></div>
-<div class="foot">V2.6｜承邦有限公司</div>
+<div class="foot">V2.7｜承邦有限公司</div>
 </main></div>
-<script src="./vendor/jszip.min.js?v=16"></script>
+<script src="./vendor/jszip.min.js?v=17"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="./vendor/pptxgen.min.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
@@ -91,17 +91,17 @@ function xmlEscape(value){return String(value).replace(/&/g,'&amp;').replace(/</
 function removeQuickTextXml(xml){
   xml=xml.replace(/<a:p\b[\s\S]*?<\/a:p>/g,paragraph=>{
     const joined=[...paragraph.matchAll(/<a:t\b[^>]*>([\s\S]*?)<\/a:t>/g)].map(m=>xmlText(m[1])).join('');
-    if(!/QUICK/i.test(joined))return paragraph;
+    if(!/(?:QUICK|快克智能)/i.test(joined))return paragraph;
     return paragraph.replace(/(<a:t\b[^>]*>)[\s\S]*?(<\/a:t>)/g,'$1$2').replace(/<a:bu(?:Char|AutoNum)\b[^>]*\/>/g,'<a:buNone/>');
   });
-  xml=xml.replace(/(<a:t\b[^>]*>)([\s\S]*?)(<\/a:t>)/g,(_,open,text,close)=>/QUICK/i.test(xmlText(text))?open+close:open+text+close);
-  return xml.replace(/(<c:v\b[^>]*>)([\s\S]*?)(<\/c:v>)/g,(_,open,text,close)=>/QUICK/i.test(xmlText(text))?open+close:open+text+close);
+  xml=xml.replace(/(<a:t\b[^>]*>)([\s\S]*?)(<\/a:t>)/g,(_,open,text,close)=>/(?:QUICK|快克智能)/i.test(xmlText(text))?open+close:open+text+close);
+  return xml.replace(/(<c:v\b[^>]*>)([\s\S]*?)(<\/c:v>)/g,(_,open,text,close)=>/(?:QUICK|快克智能)/i.test(xmlText(text))?open+close:open+text+close);
 }
 function translateXmlText(xml,converter){return removeQuickTextXml(xml).replace(/(<a:t\b[^>]*>)([\s\S]*?)(<\/a:t>)/g,(_,open,text,close)=>{let value=converter(xmlText(text));if(/^20\d{6}$/.test(value))value=value.slice(0,4)+'.'+value.slice(4,6)+'.'+value.slice(6);return open+xmlEscape(value)+close})}
 function clearQuickFooterShapes(xml){
   return xml.replace(/<p:sp\b[\s\S]*?<\/p:sp>/g,shape=>{
     const joined=[...shape.matchAll(/<a:t\b[^>]*>([\s\S]*?)<\/a:t>/g)].map(m=>xmlText(m[1])).join('');
-    if(/(?:QUICK\s+INTELLIGENT\s+EQUIPMENT|FIND\s+OUT\s+MORE\s+ON\s+QUICK-GLOBAL\.COM|quick-global\.com|400-789-7899|快克智能装备股份有限公司|快克智能裝備股份有限公司|报告日期|報告日期)/i.test(joined))return shape.replace(/(<a:t\b[^>]*>)[\s\S]*?(<\/a:t>)/g,'$1$2');
+    if(/(?:QUICK|快克智能|FIND\s+OUT\s+MORE\s+ON\s+QUICK-GLOBAL\.COM|quick-global\.com|400-789-7899|报告日期|報告日期)/i.test(joined))return shape.replace(/(<a:t\b[^>]*>)[\s\S]*?(<\/a:t>)/g,'$1$2');
     return shape;
   });
 }
@@ -119,7 +119,8 @@ function logoXml(slideXml,rId,slideW,slideH,aspect,isCover=false,isClosing=false
   const x=Math.round(slideW*.76),y=Math.round(slideH*.02),boxW=Math.round(slideW*.23),boxH=Math.round(slideH*.14);
   const maxW=boxW*.90,maxH=boxH*.78,logoW=Math.min(maxW,maxH*aspect),logoH=logoW/aspect;
   const logoX=Math.round(x+(boxW-logoW)/2),logoY=Math.round(y+(boxH-logoH)/2);
-  const bg=isCover||isClosing?'':'<p:sp><p:nvSpPr><p:cNvPr id="'+shapeId+'" name="VECTECH Logo Background"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+boxW+'" cy="'+boxH+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>';
+  const maskX=Math.round(slideW*.75),maskY=0,maskW=Math.round(slideW*.25),maskH=Math.round(slideH*.22);
+  const bg=isCover||isClosing?'':'<p:sp><p:nvSpPr><p:cNvPr id="'+shapeId+'" name="VECTECH Logo Background"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+maskX+'" y="'+maskY+'"/><a:ext cx="'+maskW+'" cy="'+maskH+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>';
   const pic='<p:pic><p:nvPicPr><p:cNvPr id="'+picId+'" name="VECTECH Company Logo" descr="VECTECH company logo"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="'+rId+'"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="'+logoX+'" y="'+logoY+'"/><a:ext cx="'+Math.round(logoW)+'" cy="'+Math.round(logoH)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
   let coverPic='';
   if(isCover){
@@ -185,13 +186,13 @@ function templateSlideXml(xml,shapes){
 function fitLogoBox(slideW,slideH,aspect,maxW,maxH,x,y){
   const w=Math.min(maxW,maxH*aspect),h=w/aspect;return{x:Math.round(x+(maxW-w)/2),y:Math.round(y+(maxH-h)/2),w:Math.round(w),h:Math.round(h)};
 }
-function companyOpeningShapes(slideW,slideH,aspect,logoRid){
+function companyOpeningShapes(slideW,slideH,aspect,logoRid,meta){
   const logo=fitLogoBox(slideW,slideH,aspect,slideW*.42,slideH*.21,slideW*.29,slideH*.18);let id=2;
   let out=rectShapeXml(id++,'純白背景',0,0,slideW,slideH,'FFFFFF');
   out+=rectShapeXml(id++,'承邦橘色識別線',slideW*.44,slideH*.15,slideW*.12,Math.max(16000,slideH*.006),'F97316');
   out+=pictureShapeXml(id++,'VECTECH Company Logo',logoRid,logo.x,logo.y,logo.w,logo.h,'VECTECH 威鐵克企業標誌');
   out+=textShapeXml(id++,'承邦有限公司',slideW*.15,slideH*.48,slideW*.70,slideH*.10,'承邦有限公司',{size:32,bold:true,color:'334155',align:'ctr'});
-  out+=textShapeXml(id++,'簡報主題',slideW*.15,slideH*.60,slideW*.70,slideH*.07,'桌面式焊接機（含工作台）專案簡報',{size:18,color:'64748B',align:'ctr'});
+  out+=textShapeXml(id++,'簡報主題',slideW*.15,slideH*.60,slideW*.70,slideH*.07,(meta.title||'專案簡報')+' 專案簡報',{size:18,color:'64748B',align:'ctr'});
   out+=rectShapeXml(id++,'頁尾分隔線',slideW*.36,slideH*.76,slideW*.28,Math.max(10000,slideH*.002),'FED7AA');
   out+=textShapeXml(id++,'承邦公司網址',slideW*.15,slideH*.79,slideW*.70,slideH*.06,'http://www.cbtrade.com.tw',{size:13,color:'64748B',align:'ctr'});
   return out;
@@ -238,7 +239,7 @@ async function cleanPptx(file,logoFile){
   const refDims=closingBytes?{width:new DataView(closingBytes.buffer,closingBytes.byteOffset,closingBytes.byteLength).getUint32(16),height:new DataView(closingBytes.buffer,closingBytes.byteOffset,closingBytes.byteLength).getUint32(20)}:null;
   await removeQuickLayoutBranding(zip);
   for(const [index,name] of slideNames.entries()){
-    setStatus('正在處理第 '+(index+1)+' / '+slideNames.length+' 張投影片','繁體中文轉換、清除 QUICK 文字並重建專案封面');
+    setStatus('正在處理第 '+(index+1)+' / '+slideNames.length+' 張投影片','繁體中文轉換、清除 QUICK／快克智能並遮除頁首舊品牌');
     let xml=await zip.file(name).async('string');
     xml=translateXmlText(xml,getTC());
     xml=clearQuickFooterShapes(cleanXml(xml));
@@ -249,7 +250,7 @@ async function cleanPptx(file,logoFile){
     xml=xml.replace(/<p:pic\b[\s\S]*?<\/p:pic>/g,pic=>{const rid=(pic.match(/r:embed="([^"]+)"/)||[])[1];return quickAssets.has(relTargets.get(rid))?'':pic});
     if(isProjectDeck&&index===0){
       const [logoRid]=await addSlideImageRelations(zip,name,['vectech-company-logo.png']);
-      xml=templateSlideXml(xml,companyOpeningShapes(slideW,slideH,aspect,logoRid));
+      xml=templateSlideXml(xml,companyOpeningShapes(slideW,slideH,aspect,logoRid,meta));
     }else if(isProjectDeck&&index===1){
       const [logoRid]=await addSlideImageRelations(zip,name,['vectech-company-logo.png']);
       xml=templateSlideXml(xml,projectCoverShapes(slideW,slideH,aspect,logoRid,meta));
@@ -327,7 +328,7 @@ async function translatePdfPage(pdf,page,canvas,ctx,scale,converter){
   const text=await page.getTextContent();
   for(const item of text.items||[]){
     if(!item.str||!item.str.trim())continue;
-    const hasQuick=/QUICK/i.test(item.str);
+    const hasQuick=/(?:QUICK|快克智能)/i.test(item.str);
     const translated=converter(item.str);
     if(!hasQuick&&translated===item.str)continue;
     const tx=item.transform;
@@ -479,21 +480,19 @@ $('logo').addEventListener('change',async()=>{
 
 async function eraseQuickLogoAndPlaceUserLogo(ctx,w,h,logoData){
   // QUICK 原 Logo 固定位於內容頁右上角。
-  // 先完整清空該區域，再放入使用者 Logo，確保不會殘留 QUICK 字樣。
+  // 先清空包含副標的整個頁首品牌區，再於固定大小區域放入使用者 Logo。
   // 清除範圍避開下方設備圖與標題內容。
-  const x=Math.floor(w*.805);
-  const y=0;
-  const rw=Math.floor(w*.195);
-  const rh=Math.floor(h*.155);
+  const maskX=Math.floor(w*.75),maskY=0,maskW=Math.ceil(w*.25),maskH=Math.ceil(h*.22);
+  const x=Math.floor(w*.805),y=0,rw=Math.floor(w*.195),rh=Math.floor(h*.155);
   ctx.save();
   ctx.fillStyle='#FFFFFF';
-  ctx.fillRect(x,y,rw,rh);
+  ctx.fillRect(maskX,maskY,maskW,maskH);
   ctx.restore();
 
   if(!logoData)return;
   const logoCanvas=await prepareUserLogo(logoData);
 
-  // Logo 優先放大，但只能放在剛清空的右上安全區。
+  // Logo 保持原有大小，只放在剛清空區域的上方安全框內。
   const maxW=rw*.92, maxH=rh*.78;
   const ratio=Math.min(maxW/logoCanvas.width,maxH/logoCanvas.height);
   const lw=logoCanvas.width*ratio,lh=logoCanvas.height*ratio;
@@ -523,7 +522,7 @@ async function pdfToPptx(file,logo){
   pptx.author='承邦有限公司';pptx.subject='PDF 轉 PPTX';pptx.title='承邦 PDF 轉 PPTX';
   const converter=getTC(); const meta=getProjectMeta(file.name); meta.title=converter(meta.title||'紅外線BGA返修設備').replace(/红外线/g,'紅外線').replace(/返修/g,'返修').replace(/设备/g,'設備'); const logoData=await getCompanyLogoData(logo);
   for(let i=1;i<=pdf.numPages;i++){
-    setStatus('正在處理 PDF 第 '+i+' / '+pdf.numPages+' 頁','繁體中文轉換、移除 QUICK 文字並套用頁首／頁尾，全部在手機本機處理');
+    setStatus('正在處理 PDF 第 '+i+' / '+pdf.numPages+' 頁','繁體中文轉換、清除 QUICK／快克智能，並遮除頁首品牌，全部在手機本機處理');
     const page=i===1?first:await pdf.getPage(i), vp=page.getViewport({scale:1.5});
     const canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
     const ctx=canvas.getContext('2d',{alpha:false});await page.render({canvasContext:ctx,viewport:vp}).promise;
@@ -536,8 +535,7 @@ async function pdfToPptx(file,logo){
       const foot=document.createElement('canvas');foot.width=canvas.width;foot.height=canvas.height;drawFooterTemplate(foot.getContext('2d',{alpha:false}),foot.width,foot.height);
       const img=foot.toDataURL('image/jpeg',.9);const slide=pptx.addSlide();slide.background={color:'FFFFFF'};slide.addImage({data:img,x:0,y:0,w:slideW,h:slideH});
     }else{
-      // 所有內容頁：清除右下角 QUICK 網址／電話與左下角 QUICK 標誌文字，
-      // 再清除右上角 QUICK Logo，最後放入使用者 Logo。
+      // 所有內容頁：清除 QUICK 網址／電話、頁尾文字與右上角品牌副標，最後放入使用者 Logo。
       const fw=canvas.width, fh=canvas.height;
       ctx.save();
       ctx.fillStyle='#FFFFFF';
@@ -582,7 +580,7 @@ $('form').addEventListener('submit',async e=>{
  }finally{$('submit').disabled=false}
 });
 $('backend').textContent='🟢 本機轉檔引擎已啟用';$('backend').style.color='#15803d';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=16').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=17').catch(()=>{});
 </script>
 </body></html>
 
