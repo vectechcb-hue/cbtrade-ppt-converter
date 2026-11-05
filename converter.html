@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="承邦轉檔">
-<link rel="manifest" href="./manifest.webmanifest?v=15">
-<title>承邦有限公司｜一鍵轉檔 V2.5</title>
+<link rel="manifest" href="./manifest.webmanifest?v=16">
+<title>承邦有限公司｜一鍵轉檔 V2.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fff7ed 0%,#f8fafc 48%,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#172033;padding:18px}.wrap{width:100%;max-width:560px;margin:0 auto}.card{background:#fff;border-radius:28px;padding:22px;border:1px solid #fed7aa;box-shadow:0 16px 50px #9a34121a}.head{text-align:center;padding:4px 0 18px}.head h1{margin:0;color:#c2410c;font-size:28px;font-weight:900}.head p{margin:7px 0 0;color:#64748b;font-size:14px}.section{background:#fffaf5;border:1px solid #fed7aa;border-radius:18px;padding:16px;margin:12px 0}.label{display:block;font-size:14px;font-weight:900;margin-bottom:9px;color:#334155}input[type=file]{width:100%;font-size:14px}input[type=file]::file-selector-button{border:0;background:#ffedd5;color:#c2410c;border-radius:12px;padding:10px 13px;font-weight:900;margin-right:8px}.hint{font-size:12px;color:#64748b;line-height:1.6;margin-top:8px}button{width:100%;border:0;border-radius:17px;padding:16px;font-size:18px;font-weight:900;color:#fff;background:#f97316;box-shadow:0 8px 18px #f9731633}button:disabled{opacity:.55}.status,.msg{display:none;margin-top:14px;padding:15px;border-radius:16px;text-align:center;font-weight:800}.status{background:#fff7ed;color:#c2410c}.msg.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}.msg.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}.spin{width:40px;height:40px;border:4px solid #fed7aa;border-top-color:#f97316;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}@keyframes s{to{transform:rotate(360deg)}}.foot{text-align:center;color:#94a3b8;font-size:11px;margin-top:16px}
 </style>
@@ -17,17 +17,17 @@
 </style>
 </head>
 <body><div class="wrap"><main class="card">
-<div class="head"><h1>承邦有限公司</h1><p>專屬簡報轉檔神器 V2.5</p></div>
+<div class="head"><h1>承邦有限公司</h1><p>專屬簡報轉檔神器 V2.6</p></div>
 <form id="form">
-<div class="section"><label class="label">① 選擇簡報檔案</label><input id="file" type="file" accept=".pptx,.pdf" required><div class="hint">支援 PPTX、PDF；自動轉為繁體中文並清除文字中的 QUICK。</div></div>
+<div class="section"><label class="label">① 選擇簡報檔案</label><input id="file" type="file" accept=".pptx,.pdf" required><div class="hint">支援 PPTX、PDF；自動轉為繁體中文並清除文字中的 QUICK。專案簡報會重建第二張封面，移除原封面底圖及品牌字樣。</div></div>
 <div class="section"><label class="label">② 公司 Logo（預設威鐵克）</label><input id="logo" type="file" accept="image/png,image/jpeg"><div class="hint">上傳 PNG／JPG 後會自動清除 Logo 外圍的純色背景（含黑底、白底），並預覽透明效果。</div><div id="logoPreviewWrap" class="logo-preview-wrap" aria-live="polite"><div class="logo-checker"><canvas id="logoPreview" width="1" height="1"></canvas></div><div id="logoPreviewStatus" class="logo-preview-status"></div></div></div>
 <button id="submit" type="submit">🚀 開始一鍵轉檔</button><div id="backend" style="text-align:center;font-size:12px;color:#64748b;margin-top:10px">正在確認轉檔服務…</div>
 </form>
 <div id="status" class="status"><div class="spin"></div><div>正在處理檔案…</div><small>請保持 App 開啟</small></div>
 <div id="ok" class="msg ok"></div><div id="err" class="msg err"></div>
-<div class="foot">V2.5｜承邦有限公司</div>
+<div class="foot">V2.6｜承邦有限公司</div>
 </main></div>
-<script src="./vendor/jszip.min.js?v=15"></script>
+<script src="./vendor/jszip.min.js?v=16"></script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="./vendor/pptxgen.min.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
@@ -135,6 +135,14 @@ function addImageRelationship(xml,rId,target='../media/vectech-company-logo.png'
   if(xml.includes('</Relationships>'))return xml.replace('</Relationships>',rel+'</Relationships>');
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rel+'</Relationships>';
 }
+function pruneUnreferencedImageRelationships(slideXml,rels){
+  const used=new Set([...slideXml.matchAll(/r:embed="([^"]+)"/g)].map(m=>m[1]));
+  return rels.replace(/<Relationship\b[^>]*\/>/g,rel=>{
+    if(!/\bType="[^"]*\/image"/.test(rel))return rel;
+    const id=(rel.match(/\bId="([^"]+)"/)||[])[1];
+    return used.has(id)?rel:'';
+  });
+}
 async function addSlideImageRelations(zip,slideName,targets){
   const relPath=slideName.replace('ppt/slides/','ppt/slides/_rels/')+'.rels';
   let rels=zip.file(relPath)?await zip.file(relPath).async('string'):'';
@@ -196,7 +204,6 @@ function projectCoverShapes(slideW,slideH,aspect,logoRid,meta){
   const rows=[['項目編號：',meta.id],['版本代號：',meta.version],['發布日期：',meta.date]];
   const ys=[slideH*.285,slideH*.405,slideH*.525];
   rows.forEach((row,i)=>{out+=textShapeXml(id++,'資料標籤'+(i+1),slideW*.13,ys[i],slideW*.20,slideH*.065,row[0],{size:18,color:'334155'});out+=textShapeXml(id++,'資料內容'+(i+1),slideW*.34,ys[i],slideW*.48,slideH*.065,row[1]||'',{size:18,color:'111827',align:'ctr'});out+=rectShapeXml(id++,'資料底線'+(i+1),slideW*.34,ys[i]+slideH*.070,slideW*.48,Math.max(9000,slideH*.002),'6D8ED0')});
-  out+=textShapeXml(id++,'報告單位及報告人',slideW*.13,slideH*.665,slideW*.74,slideH*.06,'焊接裝聯設備事業部　｜　報告人：秦富科',{size:14,color:'64748B',align:'ctr'});
   out+=textShapeXml(id++,'承邦有限公司',slideW*.20,slideH*.82,slideW*.60,slideH*.05,'承邦有限公司',{size:20,color:'334155',align:'ctr'});
   out+=textShapeXml(id++,'承邦公司網址',slideW*.20,slideH*.875,slideW*.60,slideH*.04,'http://www.cbtrade.com.tw',{size:12,color:'64748B',align:'ctr'});
   return out;
@@ -231,7 +238,7 @@ async function cleanPptx(file,logoFile){
   const refDims=closingBytes?{width:new DataView(closingBytes.buffer,closingBytes.byteOffset,closingBytes.byteLength).getUint32(16),height:new DataView(closingBytes.buffer,closingBytes.byteOffset,closingBytes.byteLength).getUint32(20)}:null;
   await removeQuickLayoutBranding(zip);
   for(const [index,name] of slideNames.entries()){
-    setStatus('正在處理第 '+(index+1)+' / '+slideNames.length+' 張投影片','繁體中文轉換、清除 QUICK 文字與背景並套用承邦版面');
+    setStatus('正在處理第 '+(index+1)+' / '+slideNames.length+' 張投影片','繁體中文轉換、清除 QUICK 文字並重建專案封面');
     let xml=await zip.file(name).async('string');
     xml=translateXmlText(xml,getTC());
     xml=clearQuickFooterShapes(cleanXml(xml));
@@ -257,6 +264,12 @@ async function cleanPptx(file,logoFile){
       rels=addImageRelationship(rels,rId);
       zip.file(relPath,rels,{compression:'DEFLATE'});
     }
+    if(isProjectDeck&&(index===0||index===1||index===slideNames.length-1)){
+      rels=zip.file(relPath)?await zip.file(relPath).async('string'):rels;
+      rels=pruneUnreferencedImageRelationships(xml,rels);
+      zip.file(relPath,rels,{compression:'DEFLATE'});
+    }
+    if(isProjectDeck&&index===1&&/(?:QUICK|快克)/i.test(xml))throw new Error('第二張專案封面仍含有來源品牌文字，已停止輸出');
     zip.file(name,xml,{compression:'DEFLATE'});
   }
   for(const name of Object.keys(zip.files)){
@@ -280,7 +293,7 @@ function getProjectMeta(name){
 
   let title='';
   if(id){
-    const after=base.slice(id.length).replace(/^[-_]+/,'');
+    const after=base.slice(idMatch.index+id.length).replace(/^[-_：:]+/,'');
     title=after.split(/20\d{2}[-.]?\d{2}[-.]?\d{2}/)[0].replace(/[-_]+$/,'').trim();
   }
   if(!title){
@@ -569,7 +582,7 @@ $('form').addEventListener('submit',async e=>{
  }finally{$('submit').disabled=false}
 });
 $('backend').textContent='🟢 本機轉檔引擎已啟用';$('backend').style.color='#15803d';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=15').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=16').catch(()=>{});
 </script>
 </body></html>
 
