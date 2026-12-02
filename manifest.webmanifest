@@ -1,2 +1,1 @@
-{"name":"承邦有限公司｜一鍵轉檔 V2.7","short_name":"承邦轉檔","start_url":"./app-v2.7.html?v=17","scope":"./","display":"standalone","background_color":"#fff7ed","theme_color":"#f97316","lang":"zh-TW","description":"承邦有限公司 PPTX／PDF 一鍵轉檔手機 App V2.7，支援 Logo 自動去背、繁體轉換、清除 QUICK／快克智能品牌文字與頁首圖樣，並重建專案封面。","icons":[{"src":"./icon.svg?v=17","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
-
+{"name":"承邦有限公司｜一鍵轉檔 V2.8","short_name":"承邦轉檔","start_url":"./app-v2.8.html?v=18","scope":"./","display":"standalone","background_color":"#fff7ed","theme_color":"#f97316","lang":"zh-TW","description":"承邦有限公司 PPTX／PDF 一鍵轉檔手機 App V2.8：固定右上 LOGO、自動保留安全空間、等比例縮放、Logo 去背及繁體轉換。","icons":[{"src":"./icon.svg?v=18","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
